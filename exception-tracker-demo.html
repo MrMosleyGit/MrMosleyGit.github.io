@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception SLA Tracker, interactive demo | Timothy Mosley</title>
+<meta name="description" content="Interactive demo with synthetic data: live deadline countdowns, urgency buckets by team, chat alerts and a one-click shift report.">
+<meta property="og:title" content="Exception SLA Tracker, interactive demo | Timothy Mosley">
+<meta property="og:description" content="Interactive demo with synthetic data: live deadline countdowns, urgency buckets by team, chat alerts and a one-click shift report.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121417'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23F6F5F1' text-anchor='middle'%3ETM%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0a0a;--panel:#111119;--card:#1a1a2e;--line:#2b2b46;--line2:#20203a;
+  --text:#ECECF4;--muted:#A6A6BC;--faint:#7C7C94;
+  --red:#FF6B6B;--yellow:#FFC94D;--green:#4ADE80;--blue:#7AA2FF;
+  --sortbg:#1a3a5c;--outbg:#5c1a1a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--text)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Banner */
+.banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 20px;background:#121212;border-bottom:1px solid #232323;font-size:13px;color:var(--muted)}
+.banner a{text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+.banner a:hover{color:var(--blue)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#2a2410;color:#FFD877;font-weight:600;font-size:12px}
+
+/* Demo controls */
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line2)}
+.ctl-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.clock{display:flex;flex-direction:column;min-width:130px}
+.clock b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:7px 12px;font-size:13px;color:var(--muted);min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:#2a2a4a;color:var(--text);font-weight:600}
+.btn{background:#1f1f36;border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:13px;font-weight:600;min-height:36px}
+.btn:hover{border-color:#4a4a72}
+.btn.primary{background:#2E4BD6;border-color:#2E4BD6;color:#fff}
+.btn.primary:hover{background:#3b58e6}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.switch input{width:16px;height:16px;accent-color:#2E4BD6}
+.hint{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+.status-msg{font-size:13px;color:var(--yellow);font-weight:600}
+
+/* Tracker */
+.full{max-width:1200px;margin:0 auto;padding:20px}
+.tracker{background:#0d0d16;border:1px solid var(--line2);border-radius:16px;padding:18px}
+.t-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+.t-title{margin:0;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.t-goal{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:999px;background:#16263f;color:#BFD8FF;font-size:12px;font-weight:600;vertical-align:middle}
+.t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--muted)}
+.t-meta span{font-variant-numeric:tabular-nums}
+.cutoffs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.cutoff{background:var(--card);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.cutoff .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cutoff .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.cutoff .s{font-size:13px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--card);border-radius:12px;padding:12px 16px;border-top:3px solid var(--c,#444)}
+.card .l{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card .n{font-size:30px;font-weight:700;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.card .d{font-size:12px;color:var(--muted)}
+.c-crit{--c:var(--red)}.c-warn{--c:var(--yellow)}.c-ok{--c:var(--green)}.c-open{--c:var(--blue)}.c-rate{--c:#9DAEFF}
+.ico{display:inline-flex;width:14px;height:14px;flex:none}
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.tabs .ctl-label{margin-right:4px}
+.bucket{margin-top:16px}
+.bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:10px;background:var(--card);border-left:4px solid var(--c)}
+.bh .count{font-variant-numeric:tabular-nums;background:#0d0d16;border-radius:999px;padding:0 8px;font-size:13px}
+.bh .why{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.b-crit{--c:var(--red)}.b-warn{--c:var(--yellow)}.b-ok{--c:var(--green)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+tr:hover td{background:#13132a}
+td.mono{font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600}
+.badge.sort{background:var(--sortbg);color:#CFE2FF}
+.badge.out{background:var(--outbg);color:#FFD3CB}
+.left{font-weight:700;font-variant-numeric:tabular-nums}
+.left.critical{color:var(--red)}.left.warning{color:var(--yellow)}.left.ontrack{color:var(--green)}
+.resolve{background:transparent;border:1px solid #3a3a5c;border-radius:8px;padding:5px 12px;font-size:13px;min-height:32px}
+.resolve:hover{border-color:var(--green);color:var(--green)}
+.empty{margin-top:16px;padding:28px;text-align:center;background:var(--card);border-radius:12px;color:var(--muted)}
+.t-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line2);font-size:12px;color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+
+/* Compact (sidebar) tracker */
+.compact{padding:14px;border-radius:0;border:0;border-left:1px solid var(--line)}
+.compact .t-title{font-size:15px}
+.compact .cutoffs{grid-template-columns:1fr}
+.compact .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact .card.c-rate{grid-column:span 2}
+.compact .card .n{font-size:24px}
+.compact .c-rep,.compact .c-dl,.compact .c-team{display:none}
+.compact td,.compact th{padding:8px 8px}
+
+/* Sidebar layout */
+.side-layout{display:flex;min-height:calc(100vh - 140px);background:#ECEEF2}
+.faux{flex:1 1 auto;min-width:0;color:#2A2F38;font-family:Arial,sans-serif}
+.faux-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 20px;background:#FFFFFF;border-bottom:1px solid #D7DBE2}
+.faux-logo{width:26px;height:26px;border-radius:6px;background:#B9C2D0}
+.faux-top b{font-size:16px}
+.faux-note{font-size:12px;color:#5B6372;background:#F2F4F7;border:1px dashed #B9C2D0;border-radius:6px;padding:3px 8px}
+.faux-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:20px}
+.faux-card{background:#FFFFFF;border:1px solid #D7DBE2;border-radius:8px;padding:14px;min-height:150px}
+.faux-card i{display:block;height:10px;border-radius:4px;background:#DCE1E8;margin:8px 0}
+.faux-bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:12px}
+.faux-bars span{flex:1;background:#C9D1DD;border-radius:3px 3px 0 0}
+.side{flex:0 0 440px;max-width:100%;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow-y:auto;background:#0d0d16}
+.side.collapsed{flex-basis:52px;overflow:hidden}
+.side.collapsed #side-host{display:none}
+.side-toggle{display:flex;align-items:center;gap:8px;width:100%;background:#16162a;border:0;border-bottom:1px solid var(--line);padding:10px 14px;font-size:13px;font-weight:600;text-align:left;min-height:40px}
+.side.collapsed .side-toggle{writing-mode:vertical-rl;height:220px;padding:14px 10px;border-bottom:0;justify-content:flex-start}
+.side-badge{background:var(--red);color:#1a0b0b;border-radius:999px;padding:0 7px;font-size:12px;font-weight:700}
+.side.collapsed .side-badge{writing-mode:horizontal-tb;padding:1px 7px}
+
+/* Toasts (chat style) */
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:10px;z-index:50;width:min(340px,calc(100vw - 32px))}
+.toast{background:#1A1D21;border:1px solid #34383F;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:10px 12px 12px;position:relative;animation:pop .2s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.toast .ch{font-size:12px;color:#ABABAD;margin:0 24px 8px 0}
+.toast .ch b{color:#D1D2D3}
+.toast .msg{display:flex;gap:10px}
+.avatar{flex:none;width:34px;height:34px;border-radius:8px;background:#2E4BD6;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.toast .who{font-weight:700;font-size:14px;color:#F8F8F8}
+.toast .who span{font-weight:400;font-size:12px;color:#ABABAD;margin-left:6px}
+.toast p{margin:2px 0 0;font-size:14px;color:#D1D2D3}
+.toast .ids{font-size:12px;color:#ABABAD}
+.toast .x{position:absolute;top:6px;right:6px;background:transparent;border:0;color:#ABABAD;font-size:18px;line-height:1;width:28px;height:28px;border-radius:6px}
+.toast .x:hover{background:#2A2D31;color:#fff}
+
+/* Report dialog */
+dialog{background:#12121d;color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line2)}
+.dlg-head h2{margin:0;font-size:17px}
+.dlg-body{padding:16px 18px}
+.dlg-body textarea{width:100%;height:340px;resize:vertical;background:#0a0a12;color:#E6E6F0;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5}
+.dlg-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.copied{font-size:13px;color:var(--green);min-width:60px}
+
+@media (max-width:900px){
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .side-layout{flex-direction:column}
+  .faux-grid{display:none}
+  .side{position:static;flex-basis:auto;max-height:none;width:100%}
+  .side.collapsed{flex-basis:auto}
+  .side.collapsed .side-toggle{writing-mode:horizontal-tb;height:auto}
+}
+@media (max-width:640px){
+  .full{padding:12px}
+  .tracker{padding:12px}
+  .cutoffs{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card.c-rate{grid-column:span 2}
+  .c-rep,.c-dl,.c-team{display:none}
+  td,th{padding:8px}
+  .controls{padding:12px}
+  .toasts{left:8px;right:8px;bottom:8px;width:auto}
+  .toast:not(:last-child){display:none}
+  .toast .ids{display:none}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <a href="exception-tracker.html"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Read the case study</a>
+  <span class="tag">Interactive demo · synthetic data</span>
+  <span>Every tracking ID, count and time here is made up. The real tool reads live data and is not shown.</span>
+</div>
+
+<div class="controls" role="region" aria-label="Demo controls">
+  <div class="clock"><span class="ctl-label">Simulated time</span><b id="clock" aria-live="off">6:30:00 AM</b></div>
+  <div class="group">
+    <button class="btn primary" id="btn-play" aria-pressed="true">Pause</button>
+    <span class="ctl-label" id="speed-label">Speed</span>
+    <div class="seg" id="speed" role="group" aria-labelledby="speed-label">
+      <button data-speed="1" aria-pressed="false">1×</button>
+      <button data-speed="10" aria-pressed="false">10×</button>
+      <button data-speed="60" aria-pressed="true">60×</button>
+      <button data-speed="300" aria-pressed="false">300×</button>
+    </div>
+    <button class="btn" id="btn-reset">Reset shift</button>
+  </div>
+  <div class="group">
+    <span class="ctl-label" id="view-label">View</span>
+    <div class="seg" id="view" role="group" aria-labelledby="view-label">
+      <button data-view="full" aria-pressed="true">Full screen</button>
+      <button data-view="sidebar" aria-pressed="false">Sidebar</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="alerts-on" checked> Chat alerts</label>
+  </div>
+  <span class="status-msg" id="status-msg" role="status"></span>
+  <p class="hint">At 60× speed, one second is one minute of the shift. Resolve packages yourself, or let the simulated team work the queue and watch packages move from on track to warning to critical as cutoffs approach.</p>
+</div>
+
+<main id="host-full" class="full">
+  <section id="tracker" class="tracker" aria-label="Exception SLA Tracker">
+    <header class="t-head">
+      <div><h1 class="t-title">Exception SLA Tracker <span class="t-goal">Goal 95%</span></h1></div>
+      <div class="t-meta">
+        <span id="t-updated">Updated 6:30 AM</span>
+        <span id="t-next">Next refresh 2:00</span>
+        <button class="btn" id="btn-refresh">Refresh now</button>
+        <button class="btn primary" id="btn-report">Shift report</button>
+      </div>
+    </header>
+    <div class="cutoffs">
+      <div class="cutoff"><span class="k">Sort cutoff · <span id="sort-at">8:45 AM</span></span><span class="v" id="sort-cd">0</span><span class="s" id="sort-open">0 open for sort team</span></div>
+      <div class="cutoff"><span class="k">Dispatch cutoff · <span id="disp-at">9:30 AM</span></span><span class="v" id="disp-cd">0</span><span class="s" id="disp-open">0 open for outbound team</span></div>
+    </div>
+    <div class="cards">
+      <div class="card c-crit"><div class="l"><span class="ico" data-ico="crit"></span>Critical</div><div class="n" id="n-crit">0</div><div class="d">Under 1 hour or past cutoff</div></div>
+      <div class="card c-warn"><div class="l"><span class="ico" data-ico="warn"></span>Warning</div><div class="n" id="n-warn">0</div><div class="d">1 to 2 hours left</div></div>
+      <div class="card c-ok"><div class="l"><span class="ico" data-ico="ok"></span>On track</div><div class="n" id="n-ok">0</div><div class="d">More than 2 hours left</div></div>
+      <div class="card c-open"><div class="l">Open</div><div class="n" id="n-open">0</div><div class="d">All open exceptions</div></div>
+      <div class="card c-rate"><div class="l">Resolved before cutoff</div><div class="n" id="n-rate">100%</div><div class="d" id="d-rate">Goal 95%</div></div>
+    </div>
+    <div class="tabs">
+      <span class="ctl-label" id="team-label">Team</span>
+      <div class="seg" id="team" role="group" aria-labelledby="team-label">
+        <button data-team="all" aria-pressed="true">All</button>
+        <button data-team="sort" aria-pressed="false">Sort team</button>
+        <button data-team="out" aria-pressed="false">Outbound team</button>
+      </div>
+    </div>
+    <div id="sections"></div>
+    <footer class="t-foot"><span>Auto-refresh every 2 minutes · Countdowns tick every second</span><span>Demo build · synthetic data</span></footer>
+  </section>
+</main>
+
+<div id="host-side" class="side-layout" hidden>
+  <div class="faux" aria-hidden="true">
+    <div class="faux-top"><span class="faux-logo"></span><b>Station dashboard</b><span class="faux-note">Placeholder for the page leaders already use</span></div>
+    <div class="faux-grid">
+      <div class="faux-card"><i style="width:40%"></i><div class="faux-bars"><span style="height:40%"></span><span style="height:65%"></span><span style="height:55%"></span><span style="height:80%"></span><span style="height:70%"></span><span style="height:90%"></span></div></div>
+      <div class="faux-card"><i style="width:55%"></i><i></i><i style="width:80%"></i><i style="width:65%"></i><i style="width:90%"></i></div>
+      <div class="faux-card"><i style="width:35%"></i><div class="faux-bars"><span style="height:85%"></span><span style="height:60%"></span><span style="height:72%"></span><span style="height:50%"></span><span style="height:66%"></span><span style="height:45%"></span></div></div>
+      <div class="faux-card"><i style="width:60%"></i><i></i><i style="width:70%"></i><i style="width:50%"></i></div>
+      <div class="faux-card"><i style="width:45%"></i><i style="width:85%"></i><i></i><i style="width:60%"></i></div>
+      <div class="faux-card"><i style="width:30%"></i><div class="faux-bars"><span style="height:30%"></span><span style="height:50%"></span><span style="height:45%"></span><span style="height:70%"></span><span style="height:85%"></span><span style="height:60%"></span></div></div>
+    </div>
+  </div>
+  <aside class="side" id="side" aria-label="Tracker sidebar">
+    <button class="side-toggle" id="side-toggle" aria-expanded="true" aria-controls="side-host"><span id="side-toggle-text">Hide tracker</span><span class="side-badge" id="side-badge">0</span></button>
+    <div id="side-host"></div>
+  </aside>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="sr" id="announce" aria-live="polite"></div>
+
+<dialog id="report" aria-labelledby="report-title">
+  <div class="dlg-head"><h2 id="report-title">Shift report</h2><button class="btn" id="report-close">Close</button></div>
+  <div class="dlg-body">
+    <div class="dlg-row">
+      <div class="seg" id="report-fmt" role="group" aria-label="Report format">
+        <button data-fmt="chat" aria-pressed="true">Chat style</button>
+        <button data-fmt="email" aria-pressed="false">Email style</button>
+      </div>
+      <div class="group"><span class="copied" id="copied" role="status"></span><button class="btn primary" id="report-copy">Copy report</button></div>
+    </div>
+    <label class="sr" for="report-text">Report text</label>
+    <textarea id="report-text" readonly></textarea>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Shift rules (synthetic) ---------- */
+var H = 3600, M = 60;
+var SORT_CUTOFF = 8*H + 45*M;      // sort team deadline
+var DISPATCH_CUTOFF = 9*H + 30*M;  // outbound team deadline
+var UPSTREAM_CUTOFF = 14*H;        // upstream missorts get a later deadline
+var PRE_START = 4*H + 30*M;        // history generated before the demo starts
+var START = 6*H + 30*M;
+var SPAWN_END = 9*H + 15*M;
+var END = 9*H + 45*M;
+var REFRESH = 120;                 // seconds of shift time between data refreshes
+var SEED = 20260214;
+
+var TYPES = {
+  sort: ['Damaged package','Damaged label','Address change','Wrong aisle','No label scan','Wrong station'],
+  out:  ['Missing at pick','Left behind at pick','Damaged at pick','Missort at dispatch','Missing at dispatch','Rejected by driver','Oversize']
+};
+var TEAM = {sort:'Sort team', out:'Outbound team'};
+
+var ICON = {
+  crit: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#FF6B6B"/><path d="M8 4v5" stroke="#1a0b0b" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1.1" fill="#1a0b0b"/></svg>',
+  warn: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#FFC94D"/><path d="M8 4.5V8l2.4 1.6" stroke="#1f1606" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ok:   '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#4ADE80"/><path d="M4.8 8.2l2.2 2.2 4.2-4.4" stroke="#0b1a10" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- State ---------- */
+var rng, items, simT, nextMin, nextRefresh, lastRefresh, snapshot, alerted, alertedExp, cutoffWarned;
+var running = true, speed = 60, view = 'full', team = 'all', alertsOn = true, fmt = 'chat', ended = false, lastSig = '';
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function pick(arr){return arr[Math.floor(rng()*arr.length)];}
+function digits(n){var s='';for(var i=0;i<n;i++)s+=Math.floor(rng()*10);return s;}
+function newId(){return 'TRK-'+digits(4)+'-'+digits(6);}
+
+/* ---------- Model ---------- */
+function spawn(t){
+  var r = rng(), tm, type, outShare = t < 7*H+45*M ? 0.2 : t < SORT_CUTOFF ? 0.5 : 1;
+  if (r < outShare) tm = 'out';
+  else { tm = 'sort'; if (rng() < 0.07) type = 'Upstream missort'; }
+  if (!type) type = pick(TYPES[tm]);
+  var deadline = type === 'Upstream missort' ? UPSTREAM_CUTOFF : (tm === 'sort' ? SORT_CUTOFF : DISPATCH_CUTOFF);
+  items.push({id:newId(), type:type, team:tm, reported:t + Math.floor(rng()*60), deadline:deadline, status:'open', resolvedAt:null, by:null});
+}
+function stepModel(t){
+  var p = t < SORT_CUTOFF - 20*M ? 0.34 : t < SORT_CUTOFF ? 0.24 : t < SPAWN_END ? 0.3 : 0;
+  if (rng() < p) spawn(t);
+  if (rng() < p*0.25) spawn(t);
+  for (var i=0;i<items.length;i++){
+    var it = items[i];
+    if (it.status !== 'open' || it.reported > t || t - it.reported < 180) continue;
+    var left = it.deadline - t;
+    var q = left <= 0 ? 0.06 : left < H ? 0.08 : left < 2*H ? 0.035 : 0.02;
+    if (rng() < q){ it.status='resolved'; it.resolvedAt = t + Math.floor(rng()*60); it.by='team'; }
+  }
+}
+function leftOf(it){return it.deadline - simT;}
+function bucketOf(left){return left < H ? 'crit' : left < 2*H ? 'warn' : 'ok';}
+function teamMatch(it){return team === 'all' || it.team === team;}
+
+function stats(tm){
+  var s = {onTime:0, late:0, expiredOpen:0, openNotDue:0, total:0, types:{}, missed:[], open:[]};
+  for (var i=0;i<items.length;i++){
+    var it = items[i];
+    if (it.reported > simT) continue;
+    if (tm && tm !== 'all' && it.team !== tm) continue;
+    s.total++;
+    s.types[it.type] = (s.types[it.type]||0) + 1;
+    if (it.status === 'resolved' && it.resolvedAt <= simT){
+      if (it.resolvedAt <= it.deadline) s.onTime++; else { s.late++; s.missed.push(it); }
+    } else if (it.deadline < simT){ s.expiredOpen++; s.missed.push(it); s.open.push(it); }
+    else { s.openNotDue++; s.open.push(it); }
+  }
+  s.decided = s.onTime + s.late + s.expiredOpen;
+  s.rate = s.decided ? s.onTime / s.decided : null;
+  return s;
+}
+
+/* ---------- Formatting ---------- */
+function pad(n){return (n<10?'0':'')+n;}
+function fmtClock(t, secs){
+  t = Math.floor(t); var h = Math.floor(t/H), m = Math.floor(t%H/M), s = t%M;
+  var ap = h >= 12 ? 'PM' : 'AM', hh = h % 12 || 12;
+  return hh + ':' + pad(m) + (secs ? ':' + pad(s) : '') + ' ' + ap;
+}
+function fmtLeft(left){
+  left = Math.floor(left);
+  if (left <= 0){ var a = Math.ceil(-left/M); return 'Expired ' + (a < 60 ? a + 'm' : Math.floor(a/60) + 'h ' + (a%60) + 'm'); }
+  if (left >= H) return Math.floor(left/H) + 'h ' + pad(Math.floor(left%H/M)) + 'm';
+  return Math.floor(left/M) + 'm ' + pad(left%M) + 's';
+}
+function fmtCountdown(left){
+  if (left <= 0) return 'Passed';
+  left = Math.floor(left);
+  return Math.floor(left/H) + ':' + pad(Math.floor(left%H/M)) + ':' + pad(left%M);
+}
+function pct(r){return r === null ? 'N/A' : (Math.round(r*1000)/10).toFixed(1) + '%';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- DOM ---------- */
+var $ = function(id){return document.getElementById(id);};
+var tracker = $('tracker');
+document.querySelectorAll('[data-ico]').forEach(function(el){ el.innerHTML = ICON[el.getAttribute('data-ico')]; });
+
+function visible(){return snapshot.filter(teamMatch);}
+
+function renderSections(){
+  var rows = visible().slice().sort(function(a,b){return a.deadline-b.deadline || a.reported-b.reported;});
+  var groups = {crit:[], warn:[], ok:[]};
+  rows.forEach(function(it){ groups[bucketOf(leftOf(it))].push(it); });
+  var meta = {
+    crit:{cls:'b-crit', name:'Critical', why:'Under 1 hour or past cutoff'},
+    warn:{cls:'b-warn', name:'Warning', why:'1 to 2 hours left'},
+    ok:{cls:'b-ok', name:'On track', why:'More than 2 hours left'}
+  };
+  var html = '';
+  ['crit','warn','ok'].forEach(function(k){
+    var g = groups[k]; if (!g.length) return;
+    html += '<section class="bucket ' + meta[k].cls + '" aria-label="' + meta[k].name + '">' +
+      '<h2 class="bh">' + ICON[k] + meta[k].name + ' <span class="count">' + g.length + '</span><span class="why">' + meta[k].why + '</span></h2>' +
+      '<div class="tbl"><table><thead><tr><th scope="col">Tracking ID</th><th scope="col">Exception</th><th scope="col" class="c-team">Team</th><th scope="col" class="c-rep">Reported</th><th scope="col" class="c-dl">Deadline</th><th scope="col">Time left</th><th scope="col"><span class="sr">Action</span></th></tr></thead><tbody>';
+    g.forEach(function(it){
+      var l = leftOf(it);
+      html += '<tr><td class="mono">' + esc(it.id) + '</td><td>' + esc(it.type) + '</td>' +
+        '<td class="c-team"><span class="badge ' + it.team + '">' + TEAM[it.team] + '</span></td>' +
+        '<td class="c-rep">' + fmtClock(it.reported) + '</td><td class="c-dl">' + fmtClock(it.deadline) + '</td>' +
+        '<td class="left ' + (k==='crit'?'critical':k==='warn'?'warning':'ontrack') + '" data-dl="' + it.deadline + '">' + fmtLeft(l) + '</td>' +
+        '<td><button class="resolve" data-id="' + esc(it.id) + '" aria-label="Resolve ' + esc(it.id) + '">Resolve</button></td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+  });
+  if (!html) html = '<div class="empty">All clear. No open exceptions' + (team==='all' ? '' : ' for the ' + TEAM[team].toLowerCase()) + '.</div>';
+  $('sections').innerHTML = html;
+}
+
+function signature(){
+  return team + '|' + visible().map(function(it){return it.id + bucketOf(leftOf(it));}).join(',');
+}
+
+function tickUI(){
+  $('clock').textContent = fmtClock(simT, true);
+  $('t-updated').textContent = 'Updated ' + fmtClock(lastRefresh);
+  var nr = Math.max(0, Math.ceil(nextRefresh - simT));
+  $('t-next').textContent = ended ? 'Shift over' : 'Next refresh ' + Math.floor(nr/60) + ':' + pad(nr%60);
+
+  var openSort = snapshot.filter(function(i){return i.team==='sort' && i.deadline===SORT_CUTOFF;}).length;
+  var openOut = snapshot.filter(function(i){return i.team==='out';}).length;
+  $('sort-cd').textContent = fmtCountdown(SORT_CUTOFF - simT);
+  $('disp-cd').textContent = fmtCountdown(DISPATCH_CUTOFF - simT);
+  $('sort-open').textContent = openSort + ' open for sort team';
+  $('disp-open').textContent = openOut + ' open for outbound team';
+
+  var v = visible(), c = {crit:0, warn:0, ok:0};
+  v.forEach(function(it){ c[bucketOf(leftOf(it))]++; });
+  $('n-crit').textContent = c.crit; $('n-warn').textContent = c.warn; $('n-ok').textContent = c.ok; $('n-open').textContent = v.length;
+  var critAll = snapshot.filter(function(it){return leftOf(it) < H;}).length;
+  $('side-badge').textContent = critAll;
+  $('side-badge').setAttribute('aria-label', critAll + ' critical');
+
+  var s = stats(team);
+  $('n-rate').textContent = pct(s.rate);
+  var above = s.rate === null || s.rate >= 0.95;
+  $('d-rate').innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px">' + (above ? ICON.ok : ICON.warn) + 'Goal 95% · ' + (s.rate === null ? 'nothing due yet' : above ? 'at or above goal' : 'below goal') + '</span>';
+
+  var sig = signature();
+  if (sig !== lastSig){ lastSig = sig; renderSections(); }
+  else {
+    tracker.querySelectorAll('td.left').forEach(function(td){ td.textContent = fmtLeft(+td.getAttribute('data-dl') - simT); });
+  }
+}
+
+/* ---------- Alerts ---------- */
+function toast(text, ids){
+  if (!alertsOn) return;
+  var box = $('toasts');
+  var el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = '<p class="ch"><b># exception-alerts</b> · demo channel</p>' +
+    '<div class="msg"><span class="avatar" aria-hidden="true">ET</span><div><div class="who">Exception Tracker<span>' + fmtClock(simT) + '</span></div>' +
+    '<p>' + esc(text) + '</p>' + (ids ? '<p class="ids mono">' + esc(ids) + '</p>' : '') + '</div></div>' +
+    '<button class="x" aria-label="Dismiss alert">×</button>';
+  el.querySelector('.x').addEventListener('click', function(){ el.remove(); });
+  box.appendChild(el);
+  while (box.children.length > 2) box.removeChild(box.firstChild);
+  setTimeout(function(){ if (el.parentNode) el.remove(); }, 7000);
+}
+function idList(arr){
+  var ids = arr.slice(0,3).map(function(i){return i.id;}).join(', ');
+  return arr.length > 3 ? ids + ' +' + (arr.length - 3) + ' more' : ids;
+}
+function runAlerts(){
+  var sortCrit = [], outCrit = [], upCrit = [], expired = [];
+  snapshot.forEach(function(it){
+    var l = leftOf(it);
+    if (l <= 0 && !alertedExp[it.id]){ alertedExp[it.id] = 1; alerted[it.id] = 1; expired.push(it); }
+    else if (l > 0 && l < H && !alerted[it.id]){
+      alerted[it.id] = 1;
+      (it.deadline === SORT_CUTOFF ? sortCrit : it.deadline === DISPATCH_CUTOFF ? outCrit : upCrit).push(it);
+    }
+  });
+  if (sortCrit.length) toast(sortCrit.length + (sortCrit.length === 1 ? ' package is' : ' packages are') + ' under 60 minutes to the sort cutoff. Sort team, please work these first.', idList(sortCrit));
+  if (outCrit.length) toast(outCrit.length + (outCrit.length === 1 ? ' package is' : ' packages are') + ' under 60 minutes to the dispatch cutoff. Outbound team, please work these first.', idList(outCrit));
+  if (upCrit.length) toast(upCrit.length + ' upstream missort' + (upCrit.length === 1 ? ' is' : 's are') + ' under 60 minutes to deadline.', idList(upCrit));
+  if (expired.length) toast(expired.length + (expired.length === 1 ? ' package missed its cutoff' : ' packages missed their cutoff') + '. Resolve as soon as possible and note the reason.', idList(expired));
+}
+function cutoffWarnings(){
+  [[SORT_CUTOFF,'Sort','sort'],[DISPATCH_CUTOFF,'Dispatch','out']].forEach(function(c){
+    [1800, 600].forEach(function(th){
+      var key = c[1] + th;
+      if (!cutoffWarned[key] && simT >= c[0] - th && simT < c[0]){
+        cutoffWarned[key] = 1;
+        var n = snapshot.filter(function(i){return i.deadline === c[0];}).length;
+        toast(c[1] + ' cutoff in ' + (th/60) + ' minutes. ' + n + ' exception' + (n === 1 ? '' : 's') + ' still open for the ' + TEAM[c[2]].toLowerCase() + '.');
+      }
+    });
+  });
+}
+
+/* ---------- Refresh and loop ---------- */
+function refresh(){
+  lastRefresh = simT;
+  nextRefresh = simT + REFRESH;
+  snapshot = items.filter(function(it){return it.status === 'open' && it.reported <= simT;});
+  runAlerts();
+  lastSig = '';
+  tickUI();
+}
+function setRunning(on){
+  running = on && !ended;
+  var b = $('btn-play');
+  b.textContent = running ? 'Pause' : 'Play';
+  b.setAttribute('aria-pressed', running ? 'true' : 'false');
+}
+function init(){
+  rng = mulberry32(SEED);
+  items = []; alerted = {}; alertedExp = {}; cutoffWarned = {};
+  for (var t = PRE_START; t < START; t += M) stepModel(t);
+  simT = START; nextMin = START; ended = false;
+  $('status-msg').textContent = '';
+  $('toasts').innerHTML = '';
+  refresh();
+  setRunning(true);
+}
+var last = performance.now();
+setInterval(function(){
+  var now = performance.now(), dt = Math.min(1, (now - last) / 1000);
+  last = now;
+  if (!running) return;
+  simT = Math.min(END, simT + dt * speed);
+  while (nextMin <= simT){ stepModel(nextMin); nextMin += M; }
+  if (simT >= nextRefresh) refresh();
+  cutoffWarnings();
+  if (simT >= END && !ended){
+    ended = true; setRunning(false); refresh();
+    $('status-msg').textContent = 'Shift over at ' + fmtClock(END) + '. Open the shift report or reset the shift.';
+  }
+  tickUI();
+}, 250);
+
+/* ---------- Events ---------- */
+function press(groupId, attr, val){
+  $(groupId).querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute(attr) === String(val) ? 'true' : 'false'); });
+}
+$('btn-play').addEventListener('click', function(){ if (!ended) setRunning(!running); });
+$('btn-reset').addEventListener('click', init);
+$('speed').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  speed = +b.getAttribute('data-speed'); press('speed','data-speed',speed);
+});
+$('view').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  view = b.getAttribute('data-view'); press('view','data-view',view);
+  if (view === 'sidebar'){
+    $('side-host').appendChild(tracker); tracker.classList.add('compact');
+    $('host-full').hidden = true; $('host-side').hidden = false;
+  } else {
+    $('host-full').appendChild(tracker); tracker.classList.remove('compact');
+    $('host-side').hidden = true; $('host-full').hidden = false;
+  }
+});
+$('side-toggle').addEventListener('click', function(){
+  var side = $('side'), col = side.classList.toggle('collapsed');
+  this.setAttribute('aria-expanded', col ? 'false' : 'true');
+  $('side-toggle-text').textContent = col ? 'Show tracker' : 'Hide tracker';
+});
+$('team').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  team = b.getAttribute('data-team'); press('team','data-team',team); lastSig = ''; tickUI();
+});
+$('alerts-on').addEventListener('change', function(){ alertsOn = this.checked; if (!alertsOn) $('toasts').innerHTML = ''; });
+$('btn-refresh').addEventListener('click', function(){ refresh(); });
+tracker.addEventListener('click', function(e){
+  var b = e.target.closest('.resolve'); if (!b) return;
+  var id = b.getAttribute('data-id');
+  var it = items.find(function(x){return x.id === id;}); if (!it) return;
+  if (it.status === 'open'){ it.status = 'resolved'; it.resolvedAt = simT; it.by = 'you'; }
+  snapshot = snapshot.filter(function(x){return x !== it;});
+  $('announce').textContent = 'Resolved ' + id + (it.resolvedAt <= it.deadline ? ' before cutoff.' : ' after cutoff.');
+  lastSig = ''; tickUI();
+});
+
+/* ---------- Shift report ---------- */
+function topTypes(s){
+  return Object.keys(s.types).sort(function(a,b){return s.types[b]-s.types[a] || a.localeCompare(b);}).slice(0,3)
+    .map(function(k){return k + ' (' + s.types[k] + ')';}).join(', ');
+}
+function teamLine(tm){
+  var s = stats(tm);
+  return TEAM[tm] + ': ' + pct(s.rate) + ' (' + s.onTime + ' of ' + s.decided + ' on time)';
+}
+function cutoffName(it){return it.deadline === SORT_CUTOFF ? 'sort cutoff' : it.deadline === DISPATCH_CUTOFF ? 'dispatch cutoff' : 'upstream deadline';}
+function buildReport(){
+  var s = stats('all'), when = fmtClock(simT), over = simT >= END;
+  var goal = s.rate === null ? 'nothing due yet' : s.rate >= 0.95 ? 'at or above goal' : 'below goal';
+  var openNow = s.open.slice().sort(function(a,b){return a.deadline-b.deadline;}).slice(0,5);
+  var missed = s.missed.slice(0,5);
+  var L = [];
+  if (fmt === 'chat'){
+    L.push('*Exception resolution report* · ' + (over ? 'end of shift' : 'as of ' + when));
+    L.push('Resolved before cutoff: *' + pct(s.rate) + '* (goal 95%, ' + goal + ')');
+    L.push('• Resolved on time: ' + s.onTime);
+    L.push('• Missed cutoff: ' + (s.late + s.expiredOpen) + ' (' + s.late + ' resolved late, ' + s.expiredOpen + ' still open)');
+    L.push('• Open, not yet due: ' + s.openNotDue);
+    L.push(teamLine('sort') + ' · ' + teamLine('out'));
+    L.push('Top exception types: ' + (topTypes(s) || 'none'));
+    if (openNow.length) L.push('Open now: ' + openNow.map(function(it){return it.id + ' ' + it.type + ' (' + fmtLeft(leftOf(it)) + ')';}).join('; '));
+    if (missed.length) L.push('Missed: ' + missed.map(function(it){return it.id + ' ' + it.type + ', ' + cutoffName(it);}).join('; '));
+    L.push('_Demo report built from synthetic data_');
+  } else {
+    L.push('Subject: Exception resolution report, morning shift (' + (over ? 'end of shift' : 'as of ' + when) + ')');
+    L.push('');
+    L.push('Team,');
+    L.push('');
+    L.push((over ? 'We finished the shift with ' : 'As of ' + when + ', we have ') + pct(s.rate) + ' of exceptions resolved before cutoff, against a goal of 95% (' + goal + ').');
+    L.push('');
+    L.push('Summary');
+    L.push('Resolved on time: ' + s.onTime);
+    L.push('Missed cutoff: ' + (s.late + s.expiredOpen) + ' (' + s.late + ' resolved late, ' + s.expiredOpen + ' still open)');
+    L.push('Open, not yet due: ' + s.openNotDue);
+    L.push('');
+    L.push('By team');
+    L.push(teamLine('sort'));
+    L.push(teamLine('out'));
+    L.push('');
+    L.push('Most common exception types');
+    L.push(topTypes(s) || 'None');
+    if (missed.length){
+      L.push('');
+      L.push('Missed packages');
+      missed.forEach(function(it){ L.push(it.id + ', ' + it.type + ', ' + cutoffName(it)); });
+    }
+    if (openNow.length){
+      L.push('');
+      L.push('Still open');
+      openNow.forEach(function(it){ L.push(it.id + ', ' + it.type + ', ' + fmtLeft(leftOf(it))); });
+    }
+    L.push('');
+    L.push('Thanks,');
+    L.push('Shift leadership');
+    L.push('');
+    L.push('(Demo report built from synthetic data)');
+  }
+  return L.join('\n');
+}
+function showReport(){ $('report-text').value = buildReport(); $('copied').textContent = ''; }
+$('btn-report').addEventListener('click', function(){
+  showReport();
+  var d = $('report');
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open','');
+});
+$('report-close').addEventListener('click', function(){ var d = $('report'); if (d.close) d.close(); else d.removeAttribute('open'); });
+$('report-fmt').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  fmt = b.getAttribute('data-fmt'); press('report-fmt','data-fmt',fmt); showReport();
+});
+$('report-copy').addEventListener('click', function(){
+  var ta = $('report-text'), done = function(){ $('copied').textContent = 'Copied'; };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, function(){ ta.select(); try{ document.execCommand('copy'); done(); }catch(err){ $('copied').textContent = 'Select and copy'; } });
+  } else { ta.select(); try{ document.execCommand('copy'); done(); }catch(err){ $('copied').textContent = 'Select and copy'; } }
+});
+
+init();
+})();
+</script>
+</body>
+</html>

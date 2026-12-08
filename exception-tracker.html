@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception SLA Tracker | Timothy Mosley</title>
+<meta name="description" content="Case study: a live deadline tracker that cut packages missing their cutoffs by about 45%, built in two weeks and used on every shift.">
+<meta property="og:title" content="Exception SLA Tracker | Timothy Mosley">
+<meta property="og:description" content="Case study: a live deadline tracker that cut packages missing their cutoffs by about 45%, built in two weeks and used on every shift.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121417'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='%23F6F5F1' text-anchor='middle'%3ETM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#121417}a:hover{color:#2E4BD6}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+h2,h3{line-height:1.2}
+html{scroll-behavior:smooth}a:focus-visible,button:focus-visible{outline:2px solid #2E4BD6;outline-offset:3px;border-radius:6px}*{box-sizing:border-box}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div style="background: #F6F5F1; color: #121417; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.6">
+
+<header style="border-bottom: 1px solid #E2E0D8">
+<nav aria-label="Case study" style="max-width: 1080px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+<a href="./" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; padding: 12px 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>All work</a>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">Timothy Mosley</span>
+</nav>
+</header>
+
+<section style="max-width: 1080px; margin: 0 auto; padding: 80px 32px 48px">
+<p style="margin: 0 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #2E4BD6">Case study 02</p>
+<h1 style="margin: 0; max-width: 900px; font-size: clamp(38px, 5vw, 60px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em">Exception SLA Tracker</h1>
+<p style="margin: 20px 0 0; max-width: 720px; font-size: 21px; line-height: 1.5; color: #454B55">How a live countdown on a page leaders already used cut packages missing their cutoffs by about 45%.</p>
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="exception-tracker-demo.html" style="display: inline-flex; align-items: center; gap: 10px; background: #121417; color: #F6F5F1; text-decoration: none; padding: 14px 24px; border-radius: 999px; font-weight: 600">Try the interactive demo <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+<dl style="margin: 48px 0 0; padding: 24px 0; border-top: 1px solid #E2E0D8; border-bottom: 1px solid #E2E0D8; display: flex; flex-wrap: wrap; gap: 24px 40px">
+<div style="flex: 1 1 200px"><dt style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">My role</dt><dd style="margin: 6px 0 0; font-weight: 500">Product owner, designer and builder</dd></div>
+<div style="flex: 1 1 200px"><dt style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Timeline</dt><dd style="margin: 6px 0 0; font-weight: 500">February 2026. First version in about two weeks</dd></div>
+<div style="flex: 1 1 200px"><dt style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Users</dt><dd style="margin: 6px 0 0; font-weight: 500">About 30 associates, supervisors and managers across 4 shifts</dd></div>
+<div style="flex: 1 1 200px"><dt style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Status</dt><dd style="margin: 6px 0 0; font-weight: 500">Used every shift and adopted by other sites</dd></div>
+</dl>
+</section>
+
+<section aria-label="Summary" style="max-width: 1080px; margin: 0 auto; padding: 0 32px">
+<div style="background: #121417; color: #F6F5F1; border-radius: 20px; padding: 40px">
+<p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #9DAEFF">TL;DR</p>
+<p style="margin: 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 500; line-height: 1.4">Packages in the exception queue had deadlines nobody could see without digging through a dashboard or running a query, and nothing warned the team before one missed. I built a live countdown tracker on top of the page leaders already used, shipped it in about two weeks and kept releasing from floor feedback. Packages missing their cutoffs fell about 45%, and the tool now runs every shift and at other sites.</p>
+</div>
+</section>
+
+<section aria-label="Product preview" style="max-width: 1080px; margin: 0 auto; padding: 48px 32px 0">
+<div style="background: #0a0a0a; color: #ECECF4; border-radius: 20px; padding: 28px; font-family: 'Segoe UI', Inter, system-ui, sans-serif">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 16px; border-bottom: 1px solid #20203a">
+<p style="margin: 0; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">Exception SLA Tracker <span style="margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: #16263f; color: #BFD8FF; font-size: 12px">Goal 95%</span></p>
+<p style="margin: 0; font-size: 13px; color: #A6A6BC">Updated 7:48 AM · Next refresh 1:12</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px">
+<div style="flex: 1 1 240px; background: #1a1a2e; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A6A6BC">Sort cutoff · 8:45 AM</span><span style="font-size: 22px; font-weight: 700">0:57:00</span></div>
+<div style="flex: 1 1 240px; background: #1a1a2e; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A6A6BC">Dispatch cutoff · 9:30 AM</span><span style="font-size: 22px; font-weight: 700">1:42:00</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px">
+<div style="flex: 1 1 120px; background: #1a1a2e; border-radius: 12px; padding: 12px 16px; border-top: 3px solid #FF6B6B"><p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A6A6BC">Critical</p><p style="margin: 2px 0 0; font-size: 28px; font-weight: 700">5</p></div>
+<div style="flex: 1 1 120px; background: #1a1a2e; border-radius: 12px; padding: 12px 16px; border-top: 3px solid #FFC94D"><p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A6A6BC">Warning</p><p style="margin: 2px 0 0; font-size: 28px; font-weight: 700">3</p></div>
+<div style="flex: 1 1 120px; background: #1a1a2e; border-radius: 12px; padding: 12px 16px; border-top: 3px solid #4ADE80"><p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A6A6BC">On track</p><p style="margin: 2px 0 0; font-size: 28px; font-weight: 700">2</p></div>
+<div style="flex: 1 1 120px; background: #1a1a2e; border-radius: 12px; padding: 12px 16px; border-top: 3px solid #7AA2FF"><p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A6A6BC">Open</p><p style="margin: 2px 0 0; font-size: 28px; font-weight: 700">10</p></div>
+</div>
+<div style="overflow-x: auto; margin-top: 16px">
+<table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #7C7C94"><th scope="col" style="padding: 8px 12px; font-weight: 600; border-bottom: 1px solid #2b2b46">Tracking ID</th><th scope="col" style="padding: 8px 12px; font-weight: 600; border-bottom: 1px solid #2b2b46">Exception</th><th scope="col" style="padding: 8px 12px; font-weight: 600; border-bottom: 1px solid #2b2b46">Team</th><th scope="col" style="padding: 8px 12px; font-weight: 600; border-bottom: 1px solid #2b2b46">Time left</th></tr></thead>
+<tbody>
+<tr><td class="mono" style="padding: 9px 12px; border-bottom: 1px solid #20203a; font-size: 13px">TRK-2774-610311</td><td style="padding: 9px 12px; border-bottom: 1px solid #20203a">Address change</td><td style="padding: 9px 12px; border-bottom: 1px solid #20203a"><span style="padding: 2px 8px; border-radius: 6px; background: #1a3a5c; color: #CFE2FF; font-size: 12px; font-weight: 600">Sort team</span></td><td style="padding: 9px 12px; border-bottom: 1px solid #20203a; color: #FF6B6B; font-weight: 700">Critical · 57m</td></tr>
+<tr><td class="mono" style="padding: 9px 12px; border-bottom: 1px solid #20203a; font-size: 13px">TRK-3539-480579</td><td style="padding: 9px 12px; border-bottom: 1px solid #20203a">Damaged label</td><td style="padding: 9px 12px; border-bottom: 1px solid #20203a"><span style="padding: 2px 8px; border-radius: 6px; background: #1a3a5c; color: #CFE2FF; font-size: 12px; font-weight: 600">Sort team</span></td><td style="padding: 9px 12px; border-bottom: 1px solid #20203a; color: #FF6B6B; font-weight: 700">Critical · 57m</td></tr>
+<tr><td class="mono" style="padding: 9px 12px; font-size: 13px">TRK-8208-203403</td><td style="padding: 9px 12px">Missing at pick</td><td style="padding: 9px 12px"><span style="padding: 2px 8px; border-radius: 6px; background: #5c1a1a; color: #FFD3CB; font-size: 12px; font-weight: 600">Outbound team</span></td><td style="padding: 9px 12px; color: #FFC94D; font-weight: 700">Warning · 1h 42m</td></tr>
+</tbody>
+</table>
+</div>
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<p style="margin: 0; font-size: 12px; color: #A6A6BC">Illustration with synthetic data. Internal systems, data and screenshots are not shown.</p>
+<a href="exception-tracker-demo.html" style="display: inline-flex; align-items: center; gap: 8px; color: #ECECF4; font-weight: 600; padding: 10px 0">Run a simulated shift <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="impact" style="max-width: 1080px; margin: 0 auto; padding: 80px 32px 0">
+<h2 id="impact" style="margin: 0 0 24px; font-size: 32px; letter-spacing: -0.02em">Impact at a glance</h2>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px">
+<table style="width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px">
+<thead>
+<tr style="text-align: left; color: #545B66; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase">
+<th scope="col" style="padding: 16px 24px; font-weight: 600; border-bottom: 1px solid #E2E0D8">Metric</th>
+<th scope="col" style="padding: 16px 24px; font-weight: 600; border-bottom: 1px solid #E2E0D8">Before</th>
+<th scope="col" style="padding: 16px 24px; font-weight: 600; border-bottom: 1px solid #E2E0D8">After</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="padding: 18px 24px; text-align: left; font-weight: 600; border-bottom: 1px solid #EDEBE5">North star: packages missing cutoffs, late deliveries and missing packages</th><td style="padding: 18px 24px; color: #454B55; border-bottom: 1px solid #EDEBE5">Misses found after the fact</td><td style="padding: 18px 24px; font-weight: 600; border-bottom: 1px solid #EDEBE5">About 45% fewer</td></tr>
+<tr><th scope="row" style="padding: 18px 24px; text-align: left; font-weight: 600; border-bottom: 1px solid #EDEBE5">Leader time on deep dives and updates</th><td style="padding: 18px 24px; color: #454B55; border-bottom: 1px solid #EDEBE5">Manual checks in a dashboard or a data query</td><td style="padding: 18px 24px; font-weight: 600; border-bottom: 1px solid #EDEBE5">At least 30 to 60 minutes saved per leader</td></tr>
+<tr><th scope="row" style="padding: 18px 24px; text-align: left; font-weight: 600; border-bottom: 1px solid #EDEBE5">Visibility</th><td style="padding: 18px 24px; color: #454B55; border-bottom: 1px solid #EDEBE5">No deadlines on screen and no alerts</td><td style="padding: 18px 24px; font-weight: 600; border-bottom: 1px solid #EDEBE5">Live countdown for every package, plus chat alerts</td></tr>
+<tr><th scope="row" style="padding: 18px 24px; text-align: left; font-weight: 600; border-bottom: 1px solid #EDEBE5">Adoption</th><td style="padding: 18px 24px; color: #454B55; border-bottom: 1px solid #EDEBE5">My shift</td><td style="padding: 18px 24px; font-weight: 600; border-bottom: 1px solid #EDEBE5">All 4 shifts, about 30 daily users, and other sites</td></tr>
+<tr><th scope="row" style="padding: 18px 24px; text-align: left; font-weight: 600">Result reported by another site</th><td style="padding: 18px 24px; color: #454B55">Before adopting the tool</td><td style="padding: 18px 24px; font-weight: 600">Resolution rate up 40%, per their operations manager</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="problem" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0; display: flex; flex-wrap: wrap; gap: 24px 64px">
+<h2 id="problem" style="flex: 1 1 240px; margin: 0; font-size: 32px; letter-spacing: -0.02em">The problem</h2>
+<div style="flex: 999 1 560px; min-width: 0">
+<p style="margin: 0; font-size: 17px; color: #454B55">When a package has a problem, like a damaged label or a wrong address, it goes to an exception queue. Each one has to be fixed before its cutoff: the sort cutoff for problems found during sort, and the dispatch cutoff for problems found while staging routes.</p>
+<p style="margin: 16px 0 0; font-size: 17px; color: #454B55">This year the exception resolution rate became a tracked goal: 95% for my site, and 99% as my own target. But the only way to see a package’s deadline was to dig through the station dashboard or run a data query, and nothing warned anyone when time was running out. Packages sat in the queue, missed their cutoffs and turned into late deliveries, customer refunds and missing packages.</p>
+<div style="margin-top: 28px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #2E4BD6">Problem statement</p>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 500; line-height: 1.4">How might we show every exception’s deadline in real time and warn the team before a package misses its cutoff, without adding a new system for anyone to learn?</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="users" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0">
+<h2 id="users" style="margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em">Users and jobs to be done</h2>
+<p style="margin: 0 0 28px; max-width: 680px; color: #545B66">About 30 people across four shifts use it, and each group needs something different from the same queue.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 280px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Problem solve associates</h3>
+<p style="margin: 12px 0 0; color: #454B55">“When I finish a package, I want to know which one is closest to its deadline, so I work the right one next.”</p>
+</div>
+<div style="flex: 1 1 280px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Supervisors</h3>
+<p style="margin: 12px 0 0; color: #454B55">“When the queue builds, I want to see what’s at risk for my team’s cutoff, so I can move people before it’s too late.”</p>
+</div>
+<div style="flex: 1 1 280px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Managers</h3>
+<p style="margin: 12px 0 0; color: #454B55">“At the end of the shift, I want the resolution rate and what we missed, so I can report it and fix the cause.”</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="flow" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0">
+<h2 id="flow" style="margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em">How it works</h2>
+<p style="margin: 0 0 28px; max-width: 680px; color: #545B66">The tracker shows and alerts. People still resolve every package through the normal process.</p>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px">
+<li style="flex: 1 1 150px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 14px; padding: 20px"><p style="margin: 0; font-size: 13px; color: #545B66">Step 1</p><p style="margin: 6px 0 0; font-weight: 600">Open the usual page</p><p style="margin: 6px 0 0; font-size: 14px; color: #454B55">Loads in a sidebar on the dashboard leaders already use.</p></li>
+<li style="flex: 1 1 150px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 14px; padding: 20px"><p style="margin: 0; font-size: 13px; color: #545B66">Step 2</p><p style="margin: 6px 0 0; font-weight: 600">Pull open exceptions</p><p style="margin: 6px 0 0; font-size: 14px; color: #454B55">Reads them straight from the system of record.</p></li>
+<li style="flex: 1 1 150px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 14px; padding: 20px"><p style="margin: 0; font-size: 13px; color: #545B66">Step 3</p><p style="margin: 6px 0 0; font-weight: 600">Apply deadline rules</p><p style="margin: 6px 0 0; font-size: 14px; color: #454B55">Each exception type maps to the sort or dispatch cutoff.</p></li>
+<li style="flex: 1 1 150px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 14px; padding: 20px"><p style="margin: 0; font-size: 13px; color: #545B66">Step 4</p><p style="margin: 6px 0 0; font-weight: 600">Sort by urgency</p><p style="margin: 6px 0 0; font-size: 14px; color: #454B55">Critical under 1 hour, warning 1 to 2 hours, on track over 2, split by team.</p></li>
+<li style="flex: 1 1 150px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 14px; padding: 20px"><p style="margin: 0; font-size: 13px; color: #545B66">Step 5</p><p style="margin: 6px 0 0; font-weight: 600">Alert the team</p><p style="margin: 6px 0 0; font-size: 14px; color: #454B55">Posts to the team chat when packages turn critical.</p></li>
+<li style="flex: 1 1 150px; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 14px; padding: 20px"><p style="margin: 0; font-size: 13px; color: #545B66">Step 6</p><p style="margin: 6px 0 0; font-weight: 600">Report the shift</p><p style="margin: 6px 0 0; font-size: 14px; color: #454B55">One click builds a chat or email style report.</p></li>
+</ol>
+</section>
+
+<section aria-labelledby="decisions" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0">
+<h2 id="decisions" style="margin: 0 0 28px; font-size: 32px; letter-spacing: -0.02em">Key product decisions and trade-offs</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Build on the page people already use</h3>
+<p style="margin: 10px 0 0; color: #454B55">Leaders had the station dashboard open all shift. The first version ran right on that page with their existing access, so there was no new system, no new login and no IT request.</p>
+<p style="margin: 12px 0 0; font-size: 14px; color: #545B66"><strong style="color: #121417">Trade-off:</strong> If that page or its data changes, I own the fix.</p>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Read from the system of record</h3>
+<p style="margin: 10px 0 0; color: #454B55">The tracker pulls from the same place the official dashboard does, so its numbers always match. Nobody has to wonder which count is right.</p>
+<p style="margin: 12px 0 0; font-size: 14px; color: #545B66"><strong style="color: #121417">Trade-off:</strong> Read only by design. It shows and alerts, but resolving still happens in the normal process.</p>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Two cutoffs, two teams</h3>
+<p style="margin: 10px 0 0; color: #454B55">Sort exceptions are due at the sort cutoff and outbound exceptions at the dispatch cutoff, so each team sees its own clock and its own list.</p>
+<p style="margin: 12px 0 0; font-size: 14px; color: #545B66"><strong style="color: #121417">Trade-off:</strong> More rules to keep current when exception types change.</p>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Refresh every 2 minutes, count down every second</h3>
+<p style="margin: 10px 0 0; color: #454B55">Countdowns tick live while the data refreshes every 2 minutes. That is fresh enough to act on and light on the system.</p>
+<p style="margin: 12px 0 0; font-size: 14px; color: #545B66"><strong style="color: #121417">Trade-off:</strong> A brand new exception can take up to 2 minutes to show up.</p>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">Push alerts to the team chat</h3>
+<p style="margin: 10px 0 0; color: #454B55">Leaders are on the floor, not watching a screen. Chat alerts bring at-risk packages to them.</p>
+<p style="margin: 12px 0 0; font-size: 14px; color: #545B66"><strong style="color: #121417">Trade-off:</strong> Every alert has to earn its place, or people stop reading them.</p>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0; font-size: 20px">From overlay to sidebar</h3>
+<p style="margin: 10px 0 0; color: #454B55">The first version covered the whole page. Users wanted to see the tracker and the dashboard together, so I moved it into a sidebar script on the same page.</p>
+<p style="margin: 12px 0 0; font-size: 14px; color: #545B66"><strong style="color: #121417">Trade-off:</strong> Less room, so I designed a compact layout for the sidebar.</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="releases" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0">
+<h2 id="releases" style="margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em">Release history</h2>
+<p style="margin: 0 0 28px; max-width: 680px; color: #545B66">Small releases, most of them straight from what users asked for on the floor.</p>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 28px 20px">
+<li style="flex: 1 1 280px; border-top: 3px solid #121417; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">MVP · February 2026</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Live countdowns</p><p style="margin: 8px 0 0; color: #454B55">Built in about two weeks: deadlines by exception type, urgency colors and a split by team.</p></li>
+<li style="flex: 1 1 280px; border-top: 3px solid #121417; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Release 2</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Auto-refresh</p><p style="margin: 8px 0 0; color: #454B55">Users asked to stop reloading it by hand, so the data now refreshes on its own.</p></li>
+<li style="flex: 1 1 280px; border-top: 3px solid #121417; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Release 3</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Chat alerts</p><p style="margin: 8px 0 0; color: #454B55">Slack notifications, so the team hears about at-risk packages without watching a screen.</p></li>
+<li style="flex: 1 1 280px; border-top: 3px solid #121417; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Release 4</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Sidebar</p><p style="margin: 8px 0 0; color: #454B55">Moved from a full-page overlay to a sidebar on the page leaders already use.</p></li>
+<li style="flex: 1 1 280px; border-top: 3px solid #121417; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Release 5</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Shift report</p><p style="margin: 8px 0 0; color: #454B55">One button builds the shift’s resolution report automatically.</p></li>
+<li style="flex: 1 1 280px; border-top: 3px solid #121417; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Release 6</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Quality of life</p><p style="margin: 8px 0 0; color: #454B55">More alert types, clearer color codes, and a choice of chat or email style reports.</p></li>
+<li style="flex: 1 1 280px; border-top: 3px solid #2E4BD6; padding-top: 20px"><p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #545B66">Latest</p><p style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">AI agent deep dives</p><p style="margin: 8px 0 0; color: #454B55">Connected to my AI operations agent, which digs into a package’s history and reason codes, shows where the miss started and suggests how to prevent it.</p></li>
+</ol>
+</section>
+
+<section aria-labelledby="launch" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0; display: flex; flex-wrap: wrap; gap: 24px 64px">
+<h2 id="launch" style="flex: 1 1 240px; margin: 0; font-size: 32px; letter-spacing: -0.02em">Validation and launch</h2>
+<div style="flex: 999 1 560px; min-width: 0">
+<p style="margin: 0; font-size: 17px; color: #454B55">Before anyone relied on it, I checked its counts and deadlines against the official station dashboard. Because it reads from the same system that stores the data, the numbers match. Site leadership reviewed and endorsed it, I shared it with regional leadership, and other sites picked it up from there.</p>
+<p style="margin: 16px 0 0; font-size: 17px; color: #454B55">I built it with AI coding assistants, which is how one operations manager shipped a working first version in about two weeks while running a shift.</p>
+</div>
+</section>
+
+<section aria-label="What users said" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0">
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<figure style="flex: 1 1 300px; min-width: 0; margin: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<blockquote style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 500; line-height: 1.35">“This makes tracking problem solve packages so much easier.”</blockquote>
+<figcaption style="margin-top: 14px; font-size: 14px; color: #545B66">User feedback</figcaption>
+</figure>
+<figure style="flex: 1 1 300px; min-width: 0; margin: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<blockquote style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 500; line-height: 1.35">“A lifesaver.”</blockquote>
+<figcaption style="margin-top: 14px; font-size: 14px; color: #545B66">How managers described it</figcaption>
+</figure>
+<figure style="flex: 1 1 300px; min-width: 0; margin: 0; background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 16px; padding: 28px">
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700; line-height: 1">40%</p>
+<figcaption style="margin-top: 14px; font-size: 14px; color: #545B66">Rise in resolution rate reported by an operations manager at another site after adopting it</figcaption>
+</figure>
+</div>
+</section>
+
+<section aria-labelledby="learned" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 0">
+<h2 id="learned" style="margin: 0 0 28px; font-size: 32px; letter-spacing: -0.02em">What I learned</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 280px; border-top: 1px solid #C9C6BC; padding-top: 20px"><h3 style="margin: 0; font-size: 20px">Go where the work already is</h3><p style="margin: 8px 0 0; color: #454B55">Living on the page leaders already had open did more for adoption than any single feature.</p></div>
+<div style="flex: 1 1 280px; border-top: 1px solid #C9C6BC; padding-top: 20px"><h3 style="margin: 0; font-size: 20px">Make the deadline visible</h3><p style="margin: 8px 0 0; color: #454B55">The team was always willing to work the queue. What changed results was knowing which package to work first.</p></div>
+<div style="flex: 1 1 280px; border-top: 1px solid #C9C6BC; padding-top: 20px"><h3 style="margin: 0; font-size: 20px">Ship, then listen</h3><p style="margin: 8px 0 0; color: #454B55">Two of the biggest upgrades, auto-refresh and the sidebar, came straight from users.</p></div>
+</div>
+</section>
+
+<section aria-label="Next" style="max-width: 1080px; margin: 0 auto; padding: 96px 32px 48px">
+<div style="background: #FFFFFF; border: 1px solid #E2E0D8; border-radius: 20px; padding: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #545B66">See it run</p>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.3">Watch a simulated shift play out: countdowns, chat alerts and the shift report, all on synthetic data.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="exception-tracker-demo.html" style="display: inline-flex; align-items: center; background: #121417; color: #F6F5F1; text-decoration: none; padding: 14px 24px; border-radius: 999px; font-weight: 600">Try the interactive demo</a>
+<a href="./" style="display: inline-flex; align-items: center; padding: 14px 24px; border-radius: 999px; border: 1.5px solid #121417; text-decoration: none; font-weight: 600">Back to all work</a>
+</div>
+</div>
+</section>
+
+<footer style="max-width: 1080px; margin: 0 auto; padding: 0 32px 64px">
+<p style="margin: 0; font-size: 13px; color: #545B66">Details are generalized for confidentiality. Every tracking ID, count and screen shown on this page and in the demo is synthetic.</p>
+</footer>
+
+</div>
+</body>
+</html>
